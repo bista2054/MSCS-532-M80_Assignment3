@@ -1,0 +1,105 @@
+Assignment 3: Understanding Algorithm Efficiency and Scalability
+
+1. Implementation
+ Two versions of Quicksort were implemented to analyze efficiency and scalability:
+   Randomized Quicksort: The pivot element is selected uniformly at random from the subarray at each recursive call.
+   Deterministic Quicksort: The pivot element is chosen deterministically (first element or middle element in the in-place version).
+ Both recursive and in-place implementations were coded. Edge cases such as empty arrays, already sorted arrays, reverse-sorted arrays, and arrays with repeated elements were tested to ensure correctness.
+
+2. Theoretical Analysis
+ Time Complexity of Randomized Quicksort
+ Best Case: Balanced partitions at every step
+    T(n) = 2T(n/2) + Θ(n) ⇒ O(n log n)
+ Worst Case: Highly unbalanced partitions (pivot always smallest/largest)
+    T(n) = T(n-1) + Θ(n) ⇒ O(n²)
+
+Expected Case (Randomized Pivot):
+ Why the average-case complexity is O(n log n):
+   At each recursive step, the pivot splits the array into two subarrays of expected sizes proportional to the original array.
+   Each level of recursion requires O(n) comparisons for partitioning.
+   Random pivot selection ensures that extremely unbalanced splits are unlikely, so the expected number of recursion levels is O(log n).
+   Therefore, the expected number of comparisons is O(n) × O(log n) = O(n log n).
+   Randomization guarantees that this average-case performance holds regardless of input distribution, making the algorithm robust compared to deterministic pivot selection.
+
+3. Empirical Comparison
+  Experimental Setup:
+    Implementations: In-place randomized vs. in-place deterministic quicksort
+    Input sizes: 100 to 2000 (step size 100)
+    Input distributions: Random, sorted, reverse-sorted, repeated elements
+  Performance metric: Execution time (seconds)
+    Environment: Python 3, timed using the time module, results averaged across multiple runs
+
+Results Overview:
+   Random Arrays: Both algorithms scale as O(n log n). Deterministic quicksort was slightly faster due to lower pivot selection overhead.
+   Sorted Arrays: Randomized performed slightly worse for small inputs; deterministic quicksort avoided worst-case behavior.
+   Reverse-Sorted Arrays: Randomization prevented worst-case O(n²) performance seen in naive deterministic pivot selection.
+   Repeated Elements: Randomized quicksort degraded more due to redundant partitioning, while deterministic handled duplicates more efficiently.
+
+Sample Observations:
+   Random array with n = 2000: Randomized ~0.00239 s, Deterministic ~0.00193 s
+   Repeated elements with n = 2000: Randomized ~0.0443 s, Deterministic ~0.0288 s
+   The largest performance gap occurred with repeated elements, showing practical inefficiency in randomized pivot selection when duplicates dominate.
+
+4. Discussion of Results
+   Agreement with Theory: Both algorithms demonstrated O(n log n) scaling, consistent with theoretical expectations. Randomized quicksort avoided the deterministic algorithm’s potential worst-case O(n²).
+   Deterministic vs. Randomized: Deterministic quicksort was generally faster due to lower pivot selection overhead. Randomized quicksort provided robustness at a small cost in overhead.
+   Input Sensitivity: Deterministic quicksort with middle-pivot optimization neutralized vulnerabilities for sorted and reverse-sorted arrays. Arrays with repeated elements exposed a weakness in randomized quicksort.
+   Scalability: Both algorithms scaled well; execution time increased smoothly with n log n.
+
+5. Conclusion
+   Randomized Quicksort ensures average-case O(n log n) complexity regardless of input distribution, providing theoretical robustness.
+   Deterministic Quicksort, when carefully implemented (middle pivot), can outperform randomized quicksort in practice while avoiding worst-case degradation.
+
+Part 2: Hashing with Chaining
+1. Implementation
+    In this implementation, the hash table uses chaining to handle collisions, storing key-value pairs in linked lists within each bucket.
+    A universal hash function ensures uniform key distribution. It supports insert, search, and delete operations efficiently. 
+    The load factor is monitored, and the table resizes dynamically when it exceeds a threshold to maintain performance. 
+    Assuming simple uniform hashing, the expected time for these operations is O(1+α), where αis the load factor. 
+    Keeping the load factor low minimizes collisions and ensures efficient operation.
+2. Analysis of Hash Table with Chaining
+
+    1. Expected Time Complexity (Assuming Simple Uniform Hashing)
+	Search:
+    The expected time to search for a key in a hash table using chaining is:
+    O(1+α)
+    where α=n/mis the load factor, nis the number of elements, and mis the number of buckets.
+	If the key exists, we traverse the linked list at the corresponding bucket.
+	If the key does not exist, we traverse the bucket list until the end.
+    Example from output: Searching 'apple' and 'banana' took effectively O(1) on average because chains were short.
+
+	Insert:
+    Insertion requires computing the hash and adding the element to the corresponding chain (usually at the head).
+	Expected time: O(1)for average cases.
+	Worst-case time occurs when all keys collide into the same bucket: O(n).
+
+	Delete:
+    Deletion requires finding the key in its chain and removing it.
+	Expected time: O(1+α), similar to search.
+	Worst-case time: O(n)if all keys are in the same bucket.
+
+    2. Effect of Load Factor (α=n/m)
+	The load factor measures how full the hash table is:
+    "Load factor"="Number of elements" /"Number of buckets" 
+
+	Low load factor (α<1) → short chains → fast operations (closer to O(1)).
+	High load factor (α>1) → longer chains → slower operations.
+	From your output:
+	Initially, load factor increased with insertions (0.2 → 0.8).
+	After deletions, load factor decreased to 0.6, improving expected performance.
+
+    3. Strategies to Maintain Low Load Factor and Minimize Collisions
+	Dynamic Resizing (Rehashing)
+	When αexceeds a threshold (e.g., 0.75), increase the number of buckets mand rehash all elements.
+	This keeps chains short and operations efficient.
+	Choosing a Good Hash Function
+	Use a hash function from a universal family to distribute keys uniformly.
+	Reduces clustering and collisions, improving performance.
+	Separate Chaining Advantages
+	Handles collisions gracefully without moving existing elements.
+	Works well even if the table is partially full, unlike open addressing which degrades faster.
+
+    4. Summary
+	Average-case efficiency of search, insert, delete is O(1+α).
+	Performance is closely tied to load factor: lower load factor → better performance.
+	Best practices: choose a good hash function, maintain a low load factor, and dynamically resize the table as needed.
