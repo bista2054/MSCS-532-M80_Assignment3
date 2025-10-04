@@ -18,7 +18,7 @@ pip install matplotlib
 
 # 4. Run the code
 python randomized_quicksort.py      # Executes the Randomized Quicksort implementation and analyzes its performance
-python hashing_chaining.py          # Executes the Hash Table with Chaining implementation and evaluates its efficiency
+python hashing_chaning.py          # Executes the Hash Table with Chaining implementation and evaluates its efficiency
 
 ## Summary of Findings
 
